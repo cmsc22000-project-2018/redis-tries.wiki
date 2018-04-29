@@ -62,7 +62,7 @@ We will be implementing Redis support for the prefix trie first with basic funct
 
     **Purpose:** Search for a word in a trie. 
 
-    **Details:** Returns 1 if word is found. Returns 0 if word is not found or if end node's EOW is 0.
+    **Details:** Returns 1 if word is found. Returns 0 if word is not found at all and -1 if word is found but end node's EOW is 0.
 
 6. int trie_free(trie_t *t)
 
