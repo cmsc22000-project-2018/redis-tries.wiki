@@ -19,12 +19,12 @@ We will be implementing Redis support for the prefix trie first with basic funct
 3. int EOW // if EOW is 1, indicates that this is the end of a word. Otherwise 0.
 
 **Operations**
-1. new_trie_t()
+1. *trie_t new_trie_t()
     
-    **Purpose:** Creates new trie_t.
+    **Purpose:** Creates and allocates memory for new trie_t.
     
     **Details:** Sets current to be '/0', all children are initialized to NULL, EOW set to 0
-2. add_node(char current, trie_t *t)
+2. *trie_t add_node(char current, trie_t *t)
 
     **Purpose:** Creates new node in trie_t.
     
@@ -62,7 +62,7 @@ We will be implementing Redis support for the prefix trie first with basic funct
 
     **Purpose:** Search for a word in a trie. 
 
-    **Details:** Returns 1 if word is found. Returns 0 if word is not found or if end node's EOF is 0.
+    **Details:** Returns 1 if word is found. Returns 0 if word is not found or if end node's EOW is 0.
 
 6. int trie_free(trie_t *t)
 
