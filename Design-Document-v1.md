@@ -16,19 +16,19 @@ We will be implementing Redis support for the prefix trie first with basic funct
 **trie_t Struct**
 1. char current // The first trie_t will be '/0' for any Trie.
 2. trie_t *children[ALPHABET_SIZE] // ALPHABET_SIZE is 256 for all possible characters.
-3. int EOW // if EOW is 1, indicates that this is the end of a word. Otherwise 0.
+3. int is_word // if is_word is 1, indicates that this is the end of a word. Otherwise 0.
 
 **Operations**
 1. *trie_t new_trie_t()
     
     **Purpose:** Creates and allocates memory for new trie_t.
     
-    **Details:** Sets current to be '/0', all children are initialized to NULL, EOW set to 0
+    **Details:** Sets current to be '/0', all children are initialized to NULL, is_word set to 0
 2. *trie_t add_node(char current, trie_t *t)
 
     **Purpose:** Creates new node in trie_t.
     
-    **Details:** Set t->children[current] to be current, EOW for new node set to 0. 
+    **Details:** Set t->children[current] to be current, is_word for new node set to 0. 
 
 3. int insert_string(char *word, trie_t *t) 
 
@@ -42,7 +42,7 @@ We will be implementing Redis support for the prefix trie first with basic funct
 
                  Then move on to the next character in string
 
-                 Set the EOW of the last node to 1
+                 Set the is_word of the last node to 1
 
 4. int delete_string(char *word, trie_t *t) 
 
@@ -62,7 +62,7 @@ We will be implementing Redis support for the prefix trie first with basic funct
 
     **Purpose:** Search for a word in a trie. 
 
-    **Details:** Returns 1 if word is found. Returns 0 if word is not found at all and -1 if word is found but end node's EOW is 0.
+    **Details:** Returns 1 if word is found. Returns 0 if word is not found at all and -1 if word is found but end node's is_word is 0.
 
 6. int trie_free(trie_t *t)
 
