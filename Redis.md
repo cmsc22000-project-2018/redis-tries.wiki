@@ -67,6 +67,10 @@ Redis is a data structures server so unlike in plain-key value stores in which s
 * Be consistent with keys
 * Find a balance in length for keys
 
+## Expiration
+
+Redis has a functionality of setting an expiration time for a key to expire. Time can be set in seconds or milliseconds, expiration time resolution is 1 millisecond, and the expiration time can be removed (not after it has expired however). Read more about it on the source linked at the bottom.   
+
 ## Strings
 * **SET** assigns a value to a string key. Reassigns if key already has a value. Read more about options for SET [here](https://redis.io/commands/set).
 
@@ -101,9 +105,52 @@ Redis is a data structures server so unlike in plain-key value stores in which s
 
        type [key name]
 
+## Lists
 
+For the sake of brevity, functions will not be explicitly covered as they were with strings from here on out. They will be mentioned in passing and any reference to critical ones can be found on the source linked at the bottom. 
 
- 
-    
+Redis lists are implemented via linked lists. This is to say that regardless of list size, the time it takes to add an element to the list is performed in constant time. The tradeoff is the ability to access an element of a list by index (which lists implemented via arrays have). Redis lists are implemented via linked lists precisely because for a database system, it's very important to have the ability to append to large lists quickly.
+
+Lists have the functionalities of appending to the head and tail, retrieving a range of values, and popping from the head and tail. Redis also provides support for **capped lists** which are lists that only store the N latest added items. **Blocking** operations on lists are also supported, which circumvent useless requests to Redis (popping when there are no elements in the list) and the delay associated with calling a useless operation on Redis. These operations only return when the operation can be properly called on the list or after a used specified amount of time. General behavior of lists (and of **all** Redis data types) are denoted as:
+
+1. When we add an element to an aggregate data type, if the target key does not exist, an empty aggregate data type is created before adding the element.
+
+2. When we remove elements from an aggregate data type, if the value remains empty, the key is automatically destroyed.
+
+3. Calling a read-only command such as LLEN (which returns the length of the list), or a write command removing elements, with an empty key, always produces the same result as if the key is holding an empty aggregate type of the type the command expects to find.
+
+Some important functions include: LPUSH, RPUSH, LRANGE, LPOP, RPOP, LTRIM (for capped lists), BRPOP (for blocking), BLPOP (for blocking), LLEN. 
+
+## Hashes
+
+Hashes are what you'd expect as a data structure with field-value pairs. You can put as many fields as you want into a hash (so long as memory permits) so it has more utility than just representing an object.  
+
+Some important functions include: HMSET, HGET, HMGET. Here's a full [list](https://redis.io/commands#hash).    
+
+## Sets
+
+Sets are an unordered collection of unique elements. Redis provides support for getting the union, intersection, difference sum and more of sets. Sets are useful for implementing tags for an object. SPOP is also particularly useful since it removes a random element from a set and returns it (has many applications i.e. simulating a card game). SUNIONSTORE can be used to duplicate a set since it takes multiple sets as an argument and stores the union into a set (if you take the union of one set that's simply duplicating it). SCARD provides the cardinality, or the number of elements, in a set.   
+
+Some important functions include SADD, SMEMBERS, SISMEMBER, SINTER, SPOP, SUNIONSTORE, SCARD, SRANDMEMBER.
+
+## Sorted Sets
+
+Redis Sorted Sets are a sort of marriage between hashes and sets. While they have unique string elements, each string element is associated with a floating point value. This is called the **score** of an element. If A and B are two elements of the same set and A has a higher score, then A > B. If A and B have the same score, then A > B because A is lexicographically greater. Because the set is sorted automatically, adding an element to the sorted set has O(log(n)) complexity at the benefit of having a constant time for returning a sorted list of the elements. Redis provides support for getting ranges by score (both forwards and backwards), removing them by score and returning the rank of an element. Recently, there's also been support provided for ranging by lexicographical score. A common use case for sorted sets is leaderboard rankings for games, due to the ability to sort lexicographically and by score. Common use cases for bitmaps include data analytics and space efficient storage that still allows for high performance boolean operations.  
+
+Some important functions include ZADD, ZRANGE, ZREVRANGE, ZRANGEBYSCORE, ZREMRANGEBYSCORE, ZREVRANK, ZRANGEBYLEX, ZREVRANGEBYLEX, ZLEXCOUNT.
+
+## Bitmaps
+
+Bitmaps are not really a data structure, but rather a set of bit operations on strings that Redis provides support for. Operations are divided by constant time operations (operations on a single bit) vs. operations on groups of bits. The value bitmaps provide lies in the ability to provide space savings for data. 
+
+Some important functions include SETBIT, GETBIT, BITOP, BITCOUNT, BITPOS.
+
+## HyperLogLogs
+
+A HyperLogLog is a probabilistic data structure provides support for counting unique things. Traditionally, this requires space proportional to the amount of unique items, but, because of the algorithm Redis uses for these, a constant amount of space, with 12K bytes at worst case, is needed. The tradeoff for space saving is usually precision, but in the case of the Redis algorithm, the standard error under 1%. HLL (HyperLogLogs) are technically encoded as Redis strings. This means you can call string functions like GET and SET on HLL's to serialize and deserialize onto the server. Items aren't technically added to an HLL since an HLL is a state. For example, every time you see a new item, you update the HLL with PFADD. A common use case is counting unique queries by users on a searching platform. Here is the full [documentation](https://redis.io/commands#hyperloglog).
+
+Some important functions include PFADD, PFCOUNT
+
+***
 
 **[Source](https://redis.io/topics/data-types-intro)** 
