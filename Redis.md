@@ -46,6 +46,12 @@ The src directory contains multiple executables. Here is a brief overview of eac
 
 6. To first check if Redis is working, type `redis-cli ping` (WHILE the Redis server is running). You should get a response of "PONG". This sends a command and its arguments to the instance of the Redis server currently running. You can also simply type in `redis-cli` to start an interactive mode. 
 
+## Using Redis from an application
+
+7. Since we're coding in C, there are a number of Redis client libraries we can use. The official one for C is [hiredis](https://github.com/redis/hiredis). Follow the tutorial [here](http://yular.github.io/2017/01/28/C-Redis-QuickStart/) to install hiredis.
+
+***
+
 **[Source](https://redis.io/topics/quickstart)**
 # Data Structures
 
