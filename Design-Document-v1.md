@@ -69,7 +69,7 @@ We will be implementing Redis support for the prefix trie first with basic funct
 
     **Purpose:** Free an entire trie.
 
-    **Details:** Returns 1 if freed properly.
+    **Details:** Returns 0 if freed properly.
 ***
 # Optimizations (Awaiting)
 ***
