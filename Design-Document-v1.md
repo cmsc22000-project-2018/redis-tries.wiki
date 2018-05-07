@@ -24,7 +24,7 @@ We will be implementing Redis support for the prefix trie first with basic funct
     
     **Purpose:** Creates and allocates memory for new trie_t.
     
-    **Details:** Sets current to be '/0', all children are initialized to NULL, is_word set to 0
+    **Details:** Sets current to be current, all children are initialized to NULL, is_word set to 0
 2. *trie_t add_node(char current, trie_t *t)
 
     **Purpose:** Creates new node in trie_t.
