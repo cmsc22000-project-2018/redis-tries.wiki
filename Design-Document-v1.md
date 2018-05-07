@@ -20,7 +20,7 @@ We will be implementing Redis support for the prefix trie first with basic funct
 4. trie_t *parent // parent trie_t for traversing backwards
 
 **Operations**
-1. *trie_t new_trie_t(char current)
+1. *trie_t new_trie(char current)
     
     **Purpose:** Creates and allocates memory for new trie_t.
     
