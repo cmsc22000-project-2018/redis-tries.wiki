@@ -190,6 +190,106 @@ Modules are basically C shared libraries that Redis can load at runtime or at st
 
 [Further Reading](https://redis.io/topics/modules-intro)
 
+# Native types in Redis
+
+Redis modules can access Redis' built-in data structures in one of two ways
+    -at a high level using the preexisting Redis commands
+    -at a low level by directly manipulating the data structure
+
+Using these capabilities it is possible to create modules that on a very less complex level export new data types. The ability of Redis modules to implement new data structures that feel like native Redis ones is called "native types support"
+
+* Components of a native type:
+
+    * The implementation of some kind of new data structure and of commands operating on the new data structure.
+    * A set of callbacks that handle: RDB saving, RDB loading, AOF rewriting, releasing of a value associated with a key, calculation of a value digest (hash) to be used with the DEBUG DIGEST command.
+    * A 9 characters name that is unique to each module native data type. (I found the reason for such a specific amount of characters to be interesting, see [here](https://redis.io/topics/modules-native-types#ok-but-emwhyem-modules-types-require-a-9-characters-name) for more.)
+    * An encoding version, used to persist into RDB files a module-specific data version, so that a module will be able to load older representations from RDB files.
+
+
+
+
+## Registering a New Native Data type
+
+Additionally, all new all new data types must be registered into the Redis core. For any new data types that we wish to create, the module holding it, must declare a global variable that will hold a reference to the data type. The API to register the data type will return a data type reference that will be stored in the global variable.
+
+
+***
+An example outline of registering a new native type
+
+```
+static RedisModuleType *MyType;
+#define MYTYPE_ENCODING_VERSION 0
+
+int RedisModule_OnLoad(RedisModuleCtx *ctx) {
+    MyType = RedisModule_CreateDataType("MyType-AZ", MYTYPE_ENCODING_VERSION,
+        MyTypeRDBLoad, MyTypeRDBSave, MyTypeAOFRewrite, MyTypeDigest,
+        MyTypeFree);
+    if (MyType == NULL) return REDISMODULE_ERR;
+}
+
+```
+An example module
+
+```
+moduleType *RedisModule_CreateDataType(RedisModuleCtx *ctx,
+           const char *name, int encver,
+           moduleTypeLoadFunc rdb_load,
+           moduleTypeSaveFunc rdb_save,
+           moduleTypeRewriteFunc aof_rewrite,
+           moduleTypeDigestFunc digest,
+           moduleTypeFreeFunc free);
+```
+
+Note: The ctx argument is the context that we receive in the OnLoad function. The type name is a 9 character name in the character set that includes from A-Z, a-z, 0-9, plus the underscore _ and minus - characters.
+
+There is a lot more to be specificities around creating your own module that implements a native data type, There are specific things such as
+
+### Setting and Getting Keys
+After registering our new data type with the RedisModule_OnLoad() function, you need to be able to set Redis keys having the same value as our native type.
+
+This normally happens in the context of commands that write data to a key. The native types API allow to set and get keys to module native data types, and to test if a given key is already associated to a value of a specific data type.
+
+The API uses the normal modules RedisModule_OpenKey() low level key access interface in order to deal with this. This is an eaxmple of setting a native type private data structure to a Redis key:
+
+```
+RedisModuleKey *key = RedisModule_OpenKey(ctx,keyname,REDISMODULE_WRITE);
+struct some_private_struct *data = createMyDataStructure();
+RedisModule_ModuleTypeSetValue(key,MyType,data);
+```
+
+### Special Way To Free The New Native Type
+Redis needs to free a key holding a native type value, it needs help from the module in order to release the memory.
+
+Below is a example free, however this only works for data structures composed of a single allocation, So the trie one will have to be a bit more complex
+
+```
+typedef void (*RedisModuleTypeFreeFunc)(void *value);
+void MyTypeFreeCallback(void *value) {
+    RedisModule_Free(value);
+}
+```
+
+
+### RDB load and save methods
+The RDB saving and loading callbacks need to create (and load back) a representation of the data type on disk. Redis offers an high level API that can automatically store inside the RDB file the following types:
+
+* Unsigned 64 bit integers.
+* Signed 64 bit integers.
+* Doubles.
+* Strings.
+
+It is up to the module to find a viable representation using the above base types. However note that while the integer and double values are stored and loaded in an architecture and endianess agnostic way, if you use the raw string saving API to, for example, save a structure on disk, you have to care those details yourself.
+
+### AOF rewriting
+See the source links and the Data Persistence section for more  on this
+
+### Allocating memory
+Modules data types should try to use RedisModule_Alloc() functions family in order to allocate, reallocate and release heap memory used to implement the native data structures (see the other Redis Modules documentation for detailed information).
+
+## Shell code
+[This](https://redis-module-redoc.readthedocs.io/en/latest/code/module/) link contains a very good shell of how a newly implemented native type module should look like.
+
+
 # Data Persistence
 
 Redis provides two distinct kinds of data persistence, RDB and AOF. They can be used concurrently, individually or not at all. **RDB** provides snapshots of the working dataset at specified intervals while **AOF** logs every operation received by the server, essentially reconstructing original dataset. Read more about this topic [here](https://redis.io/topics/persistence).
