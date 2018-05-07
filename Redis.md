@@ -1,3 +1,5 @@
+Additionally, [here](https://www.youtube.com/watch?v=Hbt56gFj998) is a very good video guide for installing/learning the basic functionality of Redis. More will be covered in this document.
+
 # Setting Up
 ## Installation
 1. First download Redis either from the [redis.io](https://redis.io/) website or from this special link that always directs you to the latest version of Redis: http://download.redis.io/redis-stable.tar.gz
@@ -155,8 +157,39 @@ Some important functions include SETBIT, GETBIT, BITOP, BITCOUNT, BITPOS.
 
 A HyperLogLog is a probabilistic data structure provides support for counting unique things. Traditionally, this requires space proportional to the amount of unique items, but, because of the algorithm Redis uses for these, a constant amount of space, with 12K bytes at worst case, is needed. The tradeoff for space saving is usually precision, but in the case of the Redis algorithm, the standard error under 1%. HLL (HyperLogLogs) are technically encoded as Redis strings. This means you can call string functions like GET and SET on HLL's to serialize and deserialize onto the server. Items aren't technically added to an HLL since an HLL is a state. For example, every time you see a new item, you update the HLL with PFADD. A common use case is counting unique queries by users on a searching platform. Here is the full [documentation](https://redis.io/commands#hyperloglog).
 
-Some important functions include PFADD, PFCOUNT
+Some important functions include PFADD, PFCOUNT.
 
 ***
 
 **[Source](https://redis.io/topics/data-types-intro)** 
+
+# Making a Redis Module
+
+Modules are basically C shared libraries that Redis can load at runtime or at startup, but with additional functionality and benefits.
+
+* Modules contain command handlers
+* The standard entry point for a module is at the function **RedisModule_OnLoad** which tells Redis what commands are in the module and maps them to the handler
+* RedisModule_Call command allows a Redis function to be called within another function
+* Include "redismodule.h" and if the entry point function has also been implemented, the module should be good to go in terms of linking 
+* To compile the module on Linux (where the module name is module):
+
+       $ gcc -fPIC -std=gnu99 -c -o module.o module.c
+       $ ld -o module.so module.o -shared -Bsymbolic -lc
+  
+* To compile the module on OSX (where the module name is module):
+
+       $ gcc -dynamic -fno-common -std=gnu99 -c -o module.o module.c
+       $ ld -o module.so module.o -bundle -undefined dynamic_lookup -lc
+
+* To load the module (where the module name is module):
+
+       $ redis-server --loadmodule /path/to/module.so
+***
+
+[Source](https://redislabs.com/blog/writing-redis-modules/)
+
+[Further Reading](https://redis.io/topics/modules-intro)
+
+# Data Persistence
+
+Redis provides two distinct kinds of data persistence, RDB and AOF. They can be used concurrently, individually or not at all. **RDB** provides snapshots of the working dataset at specified intervals while **AOF** logs every operation received by the server, essentially reconstructing original dataset. Read more about this topic [here](https://redis.io/topics/persistence).
