@@ -14,7 +14,7 @@ We will be implementing Redis support for the prefix trie first with basic funct
 **Trie Class**
 
 **trie_t Struct**
-1. char current // The first trie_t will be '/0' for any Trie.
+1. char current // The character the current trie contains
 2. trie_t *children[ALPHABET_SIZE] // ALPHABET_SIZE is 256 for all possible characters.
 3. int is_word // if is_word is 1, indicates that this is the end of a word. Otherwise 0.
 4. trie_t *parent // parent trie_t for traversing backwards
