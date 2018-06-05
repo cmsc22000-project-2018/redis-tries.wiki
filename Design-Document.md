@@ -1,75 +1,84 @@
 # Program Description
 **Goal:** Add and implement support for prefix tries in Redis
 
-**Tries:** A trie, also known as a digital tree, radix tree or prefix tree, is an efficient search tree where keys are strings. The name for the data structure comes from the word re**Trie**val. Using a trie, search complexities can be brought to O(n) where n is the length of the key. Each node of the Trie has a character, indication whether the node represents the end of a word, and multiple branches. Each branch represents a possible character for the path of the key.
+**Tries:** A trie, also known as a digital tree, radix tree, or prefix tree, is an efficient search tree where keys are strings. The name for the data structure comes from the word reTrieval. Using a trie, search complexities can be brought to O(n) where n is the length of the key. Each node of the Trie has a character, indication whether the node represents the end of a word, and multiple branches. Each branch represents a possible character for the path of the key.
 
-**Redis:** Redis is an open-source, in-memory remote database that offers versatile modules and support for common data structures like hashes, lists and bitmaps. It serves as a popular platform for project development.      
+**Redis:** Redis is an open-source, in-memory remote database that offers versatile modules and support for common data structures like hashes, lists and bitmaps. It serves as a popular platform for project development.
 
 We will be implementing Redis support for the prefix trie first with basic functionality of searching, inserting and deleting and will optimize further based on the needs of the other developing functionalities like autocomplete, spellcheck and text searching.  
 *  For more information on tries, visit [here](https://www.geeksforgeeks.org/trie-insert-and-search/).
 *  For more information on Redis or to try it yourself, visit [here](https://redis.io/).
 ***
 
-# Implementation (Baseline)
+# C Implementation
 **Trie Class**
 
-**trie_t Struct**
-1. char current // The character the current trie contains
-2. trie_t *children[ALPHABET_SIZE] // ALPHABET_SIZE is 256 for all possible characters.
-3. int is_word // if is_word is 1, indicates that this is the end of a word. Otherwise 0.
-4. trie_t *parent // parent trie_t for traversing backwards
+The trie class is composed of the trie_t struct and its respective operations. 
+
+**The trie_t struct is composed of:**
+
+	1. char current // The character the current trie contains
+
+	2. trie_t \*children[ALPHABET_SIZE] // ALPHABET_SIZE is 256 for all possible characters.
+
+	3. int is_word // If is_word is 1, indicates that this is the end of a word. Otherwise 0.
+
+	4. trie_t \*parent // Parent trie_t for traversing backwards.
+
+    5. char \*charlist // Array of characters that are contained in the node and its children. 
+
 
 **Operations**
-1. *trie_t new_trie(char current)
+1. \*trie_t trie_new(char current)
     
     **Purpose:** Creates and allocates memory for new trie_t.
     
-    **Details:** Sets current to be current, all children are initialized to NULL, is_word set to 0
-2. *trie_t add_node(char current, trie_t *t)
+    **Details:** Sets current to be current, all children are initialized to NULL, is_word set to 0.
+
+2. \*trie_t trie_add_node(trie_t \*t, char c)
 
     **Purpose:** Creates new node in trie_t.
     
     **Details:** Set t->children[current] to be current, is_word for new node set to 0. 
 
-3. int insert_string(char *word, trie_t *t) 
+3. int trie_insert_string(trie_t \*t, char \*word) 
 
-    **Purpose:** Inserts word into trie.
+    **Purpose:** Inserts word into trie. 
 
-    **Details:** For each trie, check if entry of the next character exists in the children array:
+    **Details:** Returns 0 if word is successfully inserted into trie, 1 otherwise. In the trie containing the last character, is_word is set to 1. 
 
-                 If so, move into that node in the array
+4. int trie_char_exists(trie_t \*t, char c)
 
-                 If not, add a new node
+    **Purpose:** Checks if a character is contained with a trie.
 
-                 Then move on to the next character in string
+    **Details:** Returns 0 if the character is contained, 1 if not.
 
-                 Set the is_word of the last node to 1
+5. trie_t\* trie_get_subtrie(trie_t \*t, char \*word)
+    
+    **Purpose:** Searches for a word/prefix in a trie. 
 
-4. int delete_string(char *word, trie_t *t) 
+    **Details:** Returns a pointer to the end of the prefix (word) if it exists in the trie.
 
-      **Purpose:** Delete word in trie.
-
-      **Details:** Returns 1 if deleted. Conditions:
-
-                 If word is not in trie, trie is not modified. 
-                   
-                 If word is completely unique (no other part of the word is part of another word) then delete the entire word.
-
-                 If word is the prefix of another word in the trie, unmark the leaf node.
-
-                 If word is present in the trie, having at least one other word as a prefix, delete all the nodes up to the prefix.
-
-5. int trie_search(char *word, trie_t *t)
+6. int trie_search(trie_t \*t, char \*word)
 
     **Purpose:** Search for a word in a trie. 
 
-    **Details:** Returns 1 if word is found. Returns 0 if word is not found at all and -1 if word is found but end node's is_word is 0.
+    **Details:** Returns IN_TRIE (1) if word is found. Returns NOT_IN_TRIE (0) if word is not found at all and PARTIAL_IN_TRIE (-1) if word is found but end node's is_word is 0.
 
-6. int trie_free(trie_t *t)
+7. int trie_count_completion(trie_t \*t, char \*pre)
+
+    **Purpose:** Count the number of different possible endings of a given prefix in a trie. 
+
+    **Details:** Returns the number of endings of the prefix given, 0 if prefix doesn't exist.
+
+8. int trie_free(trie_t \*t)
 
     **Purpose:** Free an entire trie.
 
     **Details:** Returns 0 if freed properly.
 ***
-# Optimizations (Awaiting)
-***
+# Redis Module
+
+The commands for the Redis Module will be on a separate page. Check [here](https://github.com/cmsc22000-project-2018/redis-tries/wiki/Redis-Trie-Commands) to see them.
+
+Instructions on how to run Redis, build the Redis Module and use it are on our ReadMe.md file in our directory.
